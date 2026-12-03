@@ -26,14 +26,17 @@ database) + **Vercel** (hosting, every push to `main` redeploys). No separate Ex
 invoices and the cutting plan. Her real flow, which the order status follows:
 `consult → measured → invoiced → deposit_paid → cutting → sewing → fitting → ready → collected`.
 
-**Who does what** (each has a GitHub issue with a "done when"):
+**Tasks** are GitHub issues #1–4, each with a "done when". They're not assigned: comment
+"taking this" on one before you start so nobody doubles up.
 
-| Who | Owns | First task |
-|---|---|---|
-| Airil | Database + Customers | Supabase project, `customers` + `measurement_sets` tables, `/customers` pages |
-| Alya | Orders + Today | `orders` + `order_items` tables, `/orders` status board, `/today` priority list |
-| Izzah | Invoices + demo video | `/orders/[id]/invoice` printable invoice, deposit/balance, WhatsApp share |
-| Zapan | Cutting plan, Mum, glue | Mum's measurements and rules, cutting plan per order item, deploy, demo data |
+| Issue | Area |
+|---|---|
+| #1 | Supabase database + Customers pages |
+| #2 | Orders board + Today priority list |
+| #3 | Invoice page + WhatsApp share |
+| #4 | Mum's rules, cutting plan per order item, deploy, demo data |
+
+Also unclaimed: the 2-minute demo video.
 
 **Data model:**
 
@@ -60,7 +63,7 @@ invoices and the cutting plan. Her real flow, which the order status follows:
 1. Accept the GitHub invite (check your email or github.com/notifications).
 2. `git clone https://github.com/myinspiration1067-crypto/Boutique.git` then `npm install`.
 3. `npm run dev` and open http://localhost:3000/cutting to see what already works.
-4. Ask Airil for the Supabase keys once the project exists; put them in `.env.local` (never commit it).
+4. Ask whoever sets up Supabase (#1) for the keys once the project exists; put them in `.env.local` (never commit it).
 
 ## How the cutting plan works
 
