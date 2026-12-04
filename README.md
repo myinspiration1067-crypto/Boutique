@@ -1,84 +1,91 @@
-# Ukur
+# Boutique
 
-A tailor's assistant for a real boutique that sews baju kurung. Built for **ILMUcode: Jom Bina**
-(YTL AI Labs, 1–8 Dec 2026).
+A phone-first **boutique manager** for a real tailor: FADS Studio, a home boutique that sews
+**baju kurung moden** and **kurung Pahang**. Built for **ILMUcode: Jom Bina** (YTL AI Labs, 1–8 Dec 2026).
 
-**Who it's for:** a boutique owner who keeps measurements, invoices, schedules and fabric sums by
-hand, each in a different place.
+**Who it's for:** one of our mums. Today she runs the boutique on a paper order form, WhatsApp
+and memory: 23 measurements per customer, order dates and fittings in her head, deposits tracked
+by hand. This app puts all of it in one place on her phone.
 
-## What works now
+> **Status (4 Dec):** being rebuilt. The live link currently shows an early cutting-plan prototype
+> only. It is a demo, not what we're building.
 
-- **Cutting plan** (`/cutting`): customer measurements in, then all the baju kurung + kain pieces
-  laid out on the fabric to scale, on grain, with the fabric to buy, the leftover from a 4 m batik
-  and the waste %. Works in cm or inches.
+## What we're building
 
-## Coming this week
+| | Feature | What it does |
+|---|---|---|
+| ★ | **Customers** | Name, WhatsApp number and her 23 measurements in inches, in the same order as her paper form. Says "re-measure?" after 2 months. |
+| ★ | **Orders + Today** | Each order moves through her steps: measured → cutting → sewing → fitting → ready → collected. The Today screen shows what's due first. |
+| ★ | **Calendar** | Month and week view of fittings, collections and due dates. Shows full days (she sews max 1 piece a day). |
+| ★ | **Payments + invoice** | Moden RM80, Pahang RM70, lining doubles the price, rush +RM50, add-ons. 50% deposit, balance on collection. Invoice sent on WhatsApp. |
+| | Cutting plan (extra) | Her marks per piece with her allowances (¾" seams, 1" hem), and how much fabric to bring (45" → 4 m, 60" → 3.5 m, +1 m for a motif). |
 
-Customers and measurement history · orders through the boutique's stages · invoices with deposit
-and balance, shared on WhatsApp · a due-date priority list · AI intake from a pasted WhatsApp chat.
+★ = the management core. Build these first.
 
-## Team: start here
+## Stack
 
-**Stack (decided 3 Dec):** Next.js (frontend *and* backend, in this repo) + **Supabase** (Postgres
-database) + **Vercel** (hosting, every push to `main` redeploys). No separate Express server.
+- **ILMUcode**: we build with it (hackathon rule). Other tools are allowed if credited, see Credits.
+- **Next.js 16** (App Router, TypeScript, Tailwind): front and back end, this repo.
+- **Supabase**: Postgres database + login. Each account sees only its own data (row-level security).
+  A **demo account** with made-up customers is for the judges; Mum's real account is separate.
+- **Vercel**: hosting. Every push to `main` redeploys.
 
-**What the app is:** one place for a boutique owner to keep customers, their measurements, orders,
-invoices and the cutting plan. Her real flow, which the order status follows:
-`consult → measured → invoiced → deposit_paid → cutting → sewing → fitting → ready → collected`.
+## Team and tasks
 
-**Tasks** are GitHub issues #1–4, each with a "done when". They're not assigned: comment
-"taking this" on one before you start so nobody doubles up.
+Airil (lead) · Alya · Izzah · Zapan
 
-| Issue | Area |
+| Issue | Task |
 |---|---|
-| #1 | Supabase database + Customers pages |
-| #2 | Orders board + Today priority list |
-| #3 | Invoice page + WhatsApp share |
-| #4 | Mum's rules, cutting plan per order item, deploy, demo data |
+| #1 | Supabase database, login, app shell + Customers |
+| #2 | Orders + Today |
+| new | Calendar |
+| #3 | Payments + invoice + WhatsApp share |
+| #4 | Cutting plan (moden + Pahang), demo data, deploy |
+| – | 2-minute demo video, Mum's proof photos |
 
-Also unclaimed: the 2-minute demo video.
+Claim a task by commenting **"taking this"** on its issue. #1 lands first (database, login and the
+app shell); everything else builds on it.
 
-**Data model:**
+## How we work
+
+1. Build in **ILMUcode**. Be specific: name the files and the goal. Use GLM 5.3 Flash for small edits,
+   GLM 5.3 for big ones, and a fresh session per task.
+2. One branch per task, e.g. `issue-2-orders`. Each feature lives in its own folder under `src/app/`
+   so we don't edit the same files.
+3. Pull before you push. Small commits. Push your branch; it gets reviewed, then merged into `main`.
+4. Commits must be dated **1–7 Dec**.
+
+**Rules**
+- **No real customer data** in the code, the demo account or the video. Use made-up customers.
+- Never commit `.env.local`.
+- It must work on a phone.
+
+## Getting started
+
+1. Accept the GitHub invite (check your email).
+2. `git clone https://github.com/myinspiration1067-crypto/Boutique.git`, then `npm install`.
+3. Get the `.env.local` values from Zapan privately (not in the group chat). See `.env.example`.
+4. `npm run dev` and open http://localhost:3000.
+
+## Data model
 
 | Table | Key fields |
 |---|---|
-| customers | id, name, phone (WhatsApp), notes, created_at |
-| measurement_sets | id, customer_id, garment_type, values (jsonb `{key: number}`), unit, taken_at |
-| orders | id, customer_id, status, due_date, fitting_date, rush, notes, created_at |
-| order_items | id, order_id, garment_type, design_notes, fabric_source (customer/shop), measurement_set_id, price |
-| invoices | id, order_id, number (INV-2026-0001), issued_at, total, deposit_due |
-| payments | id, invoice_id, kind (deposit/balance), amount, method (cash/transfer/DuitNow), paid_at |
+| customers | name, phone, notes |
+| measurement_sets | customer_id, values (jsonb, her 23 fields in inches), taken_at |
+| orders | customer_id, order_no, garment_type (kurung_moden / kurung_pahang / other), status, due_date, fitting_date, rush, lining, add_ons, price, notes |
+| payments | order_id, kind (deposit / balance), amount, method (qr / transfer / cash), paid_at |
 
-**Rules for all of us**
-- Commits must be dated **1–7 Dec**. Submission is **8 Dec, 12 pm**: live link, this repo, 2-min video,
-  proof a real user used it.
-- **No real customer data** in the repo, the demo or the video (names, phones, body measurements are
-  personal data). Use made-up customers.
-- Must work on a phone screen. Keep text short and simple, in English or Malay.
-- Pull before you push. Small commits. If two of us touch the same file, say so in the group.
-- Open question for the Discord rep: does code have to be written *in* ILMUcode, or can other tools
-  be used? Check before writing big chunks.
+Every table also has `id`, `owner_id` and `created_at`.
 
-**First time setup**
-1. Accept the GitHub invite (check your email or github.com/notifications).
-2. `git clone https://github.com/myinspiration1067-crypto/Boutique.git` then `npm install`.
-3. `npm run dev` and open http://localhost:3000/cutting to see what already works.
-4. Ask whoever sets up Supabase (#1) for the keys once the project exists; put them in `.env.local` (never commit it).
+## Submission (by 8 Dec, 11:59 am MYT)
 
-## How the cutting plan works
+Live link · 2-minute demo video · this repo with its commit history · proof that Mum used it.
+Keep the live link working until judging ends on 14 Dec.
 
-- `src/lib/cutting/kurung.ts`: the 13-piece traditional baju kurung. Default sizes reproduce the
-  Malaysian M-size table in Che Ya, Shaari & Mansor (2023), *Journal of Creative Industry and
-  Sustainable Culture*, pp. 74–75. Other sizes are scaled from M and marked **Estimate** until the
-  tailor's own rules replace them. Pesak are not included yet.
-- `src/lib/cutting/pack.ts`: rectangle strip packing (skyline bottom-left), trying several
-  orderings and every allowed rotation, keeping the shortest layout. Pieces stay on grain unless
-  marked `crossGrainOk`. A piece wider than the fabric is reported, never drawn broken.
+## Credits
 
-## Run it
-
-```bash
-npm install
-npm run dev     # http://localhost:3000
-npm test        # cutting engine tests
-```
+- Initial scaffold, the cutting-plan prototype (`src/lib/cutting/`) and this README were drafted with
+  **Claude Code** (Anthropic). Features from 5 Dec onwards are built in **ILMUcode**.
+- Prototype default sizes: Che Ya, Shaari & Mansor (2023), *Journal of Creative Industry and
+  Sustainable Culture*, pp. 74–75.
